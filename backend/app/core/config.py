@@ -2,6 +2,7 @@ import os
 from functools import lru_cache
 from typing import List
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -18,6 +19,17 @@ class Settings(BaseSettings):
     CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
     ML_ARTIFACT_DIR: str = "app/ml/artifacts"
     SEED_DEMO_DATA: bool = True
+
+    @field_validator("DATABASE_URL")
+    @classmethod
+    def _normalize_database_url(cls, value: str) -> str:
+        """Hosting cloud (Render/Neon/Supabase) sering memberi URL berawalan postgres:// atau postgresql://."""
+        value = value.strip()
+        if value.startswith("postgres://"):
+            return "postgresql+psycopg2://" + value[len("postgres://"):]
+        if value.startswith("postgresql://"):
+            return "postgresql+psycopg2://" + value[len("postgresql://"):]
+        return value
 
     @property
     def cors_origin_list(self) -> List[str]:

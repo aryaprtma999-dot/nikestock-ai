@@ -11,6 +11,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    LargeBinary,
     Numeric,
     String,
     UniqueConstraint,
@@ -33,6 +34,8 @@ class ModelRun(Base):
     model_name: Mapped[str] = mapped_column(String(40), nullable=False)
     model_version: Mapped[str] = mapped_column(String(40), unique=True, nullable=False)
     model_path: Mapped[Optional[str]] = mapped_column(String(255))
+    # Artefak model (joblib) disimpan di database agar tetap ada di hosting tanpa penyimpanan permanen
+    artifact: Mapped[Optional[bytes]] = mapped_column(LargeBinary)
     training_rows: Mapped[int] = mapped_column(Integer, nullable=False)
     date_range_start: Mapped[Optional[date]] = mapped_column(Date)
     date_range_end: Mapped[Optional[date]] = mapped_column(Date)

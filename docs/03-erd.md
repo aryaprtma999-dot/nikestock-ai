@@ -84,6 +84,7 @@ erDiagram
         varchar model_name
         varchar model_version UK
         varchar model_path
+        bytea artifact
         int training_rows
         date date_range_start
         date date_range_end
@@ -164,7 +165,8 @@ Satu baris = satu item penjualan (satu produk per transaksi) agar agregasi haria
 Riwayat setiap pelatihan model:
 - `model_name` ∈ {`random_forest`, `hist_gradient_boosting`, `seasonal_naive`}.
 - `model_version` unik, mis. `rf-20261222-101530`.
-- `model_path` relatif terhadap `backend/`, mis. `app/ml/artifacts/rf-20261222-101530.joblib`.
+- `artifact` menyimpan artefak model (joblib) sebagai `bytea` di database — sumber utama saat prediksi, sehingga model tetap tersedia di hosting tanpa penyimpanan permanen.
+- `model_path` (opsional) adalah salinan file relatif terhadap `backend/`, mis. `app/ml/artifacts/rf-20261222-101530.joblib`, ditulis hanya bila filesystem dapat ditulis (pengembangan lokal).
 - `training_rows` jumlah baris latih; `date_range_start/end` rentang tanggal data penjualan yang dipakai.
 - `features` (JSON) daftar nama fitur; `hyperparams` (JSON) parameter model.
 - `metrics` (JSON) berisi metrik uji model terpilih dan semua kandidat, contoh:

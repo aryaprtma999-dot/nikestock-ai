@@ -197,7 +197,7 @@ Produk dianggap layak diprediksi bila rentang penjualan pertama–terakhirnya mi
 4. Metrik uji: **MAE, RMSE, MAPE, R²**.
 5. Model terpilih = MAE uji terkecil di antara semua kandidat (termasuk baseline). Jika baseline lebih baik, baseline yang dipakai dan dicatat jujur.
 6. **Refit akhir**: setelah terpilih, model dilatih ulang pada **100% data** agar pola permintaan terbaru ikut dipelajari. Metrik yang dilaporkan tetap metrik uji holdout.
-7. Artefak disimpan sebagai `model_<versi>.joblib` + metadata `.json`; setiap pelatihan tercatat di tabel `model_runs` (versi, rentang data, jumlah baris, fitur, hyperparameter, metrik, durasi, pelaku). Hanya satu model aktif.
+7. Artefak model disimpan di database (`model_runs.artifact`, bytea) sehingga tetap ada di hosting tanpa disk permanen; di lokal juga ditulis salinan `model_<versi>.joblib` + metadata `.json`. Setiap pelatihan tercatat di tabel `model_runs` (versi, rentang data, jumlah baris, fitur, hyperparameter, metrik, durasi, pelaku). Hanya satu model aktif.
 
 ### Hasil pada data demo (seed ±18 bulan, 16 produk, 7.859 transaksi)
 

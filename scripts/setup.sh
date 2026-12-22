@@ -23,7 +23,7 @@ echo "Node $(node -v) · npm $(npm -v)"
 echo "[1/5] Menyiapkan virtualenv Python backend..."
 python3 -m venv backend/.venv
 backend/.venv/bin/python -m pip install -q --upgrade pip
-backend/.venv/bin/pip install -q -r backend/requirements.txt
+backend/.venv/bin/pip install -q -r backend/requirements-dev.txt
 
 echo "[2/5] Menginstal dependensi frontend..."
 (cd frontend && npm install --no-audit --no-fund)

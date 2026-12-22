@@ -1,3 +1,4 @@
+import io
 import json
 import os
 import secrets
@@ -84,27 +85,38 @@ def train_and_register(db: Session, user: User) -> ModelRun:
     while db.execute(select(ModelRun.id).where(ModelRun.model_version == version)).first():
         version = f"{base_version}-{secrets.token_hex(1)}"
 
-    os.makedirs(settings.artifact_dir, exist_ok=True)
     artifact["model_version"] = version
-    artifact_path = os.path.join(settings.artifact_dir, f"{version}.joblib")
-    joblib.dump(artifact, artifact_path)
-    rel_path = os.path.relpath(artifact_path, BASE_DIR)
-    with open(os.path.join(settings.artifact_dir, f"{version}.json"), "w", encoding="utf-8") as fh:
-        json.dump(
-            {
-                "model_version": version,
-                "model_name": artifact["model_name"],
-                "features": info["features"],
-                "hyperparams": info["hyperparams"],
-                "metrics": info["metrics"],
-                "training_rows": info["training_rows"],
-                "date_range_start": str(info["date_range_start"]),
-                "date_range_end": str(info["date_range_end"]),
-            },
-            fh,
-            indent=2,
-            default=str,
-        )
+    buffer = io.BytesIO()
+    joblib.dump(artifact, buffer)
+    artifact_bytes = buffer.getvalue()
+
+    # Artefak selalu disimpan di database (bytea) agar tidak hilang di hosting tanpa disk permanen.
+    # Salinan file .joblib + metadata .json ditulis bila filesystem dapat ditulis (pengembangan lokal).
+    rel_path = None
+    try:
+        os.makedirs(settings.artifact_dir, exist_ok=True)
+        artifact_path = os.path.join(settings.artifact_dir, f"{version}.joblib")
+        with open(artifact_path, "wb") as fh:
+            fh.write(artifact_bytes)
+        rel_path = os.path.relpath(artifact_path, BASE_DIR)
+        with open(os.path.join(settings.artifact_dir, f"{version}.json"), "w", encoding="utf-8") as fh:
+            json.dump(
+                {
+                    "model_version": version,
+                    "model_name": artifact["model_name"],
+                    "features": info["features"],
+                    "hyperparams": info["hyperparams"],
+                    "metrics": info["metrics"],
+                    "training_rows": info["training_rows"],
+                    "date_range_start": str(info["date_range_start"]),
+                    "date_range_end": str(info["date_range_end"]),
+                },
+                fh,
+                indent=2,
+                default=str,
+            )
+    except OSError:
+        rel_path = None  # filesystem read-only (hosting serverless) -> artefak cukup di database
 
     db.execute(update(ModelRun).where(ModelRun.is_active.is_(True)).values(is_active=False))
     db.flush()
@@ -112,6 +124,7 @@ def train_and_register(db: Session, user: User) -> ModelRun:
         model_name=artifact["model_name"],
         model_version=version,
         model_path=rel_path,
+        artifact=artifact_bytes,
         training_rows=info["training_rows"],
         date_range_start=info["date_range_start"],
         date_range_end=info["date_range_end"],
@@ -128,12 +141,19 @@ def train_and_register(db: Session, user: User) -> ModelRun:
     return get_active_run(db)
 
 
+def _load_artifact(run: ModelRun) -> Dict[str, Any]:
+    if run.artifact:
+        return joblib.load(io.BytesIO(run.artifact))
+    if run.model_path:
+        artifact_file = os.path.join(BASE_DIR, run.model_path)
+        if os.path.exists(artifact_file):
+            return joblib.load(artifact_file)
+    raise HTTPException(status_code=400, detail="Artefak model tidak ditemukan. Latih ulang model terlebih dahulu.")
+
+
 def run_prediction(db: Session, horizon_days: int, user: User) -> Dict[str, Any]:
     run = get_active_run(db)
-    artifact_file = os.path.join(BASE_DIR, run.model_path) if run.model_path else None
-    if not artifact_file or not os.path.exists(artifact_file):
-        raise HTTPException(status_code=400, detail="Artefak model tidak ditemukan. Latih ulang model terlebih dahulu.")
-    artifact = joblib.load(artifact_file)
+    artifact = _load_artifact(run)
     sales, products = _load_frames(db)
     forecast_df = forecast_with_artifact(artifact, sales, products, horizon_days)
     if forecast_df.empty:

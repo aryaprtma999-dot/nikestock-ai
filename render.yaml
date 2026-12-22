@@ -1,0 +1,24 @@
+# Blueprint Render untuk backend NikeStock AI (opsional; layanan juga bisa dibuat lewat API/dashboard).
+# Database PostgreSQL memakai layanan cloud terpisah (mis. Neon/Supabase) melalui variabel DATABASE_URL.
+services:
+  - type: web
+    name: nikestock-ai-api
+    runtime: python
+    plan: free
+    region: singapore
+    rootDir: backend
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: "*"
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "480"
