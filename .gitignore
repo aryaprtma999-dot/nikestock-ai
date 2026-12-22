@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.pyc
+backend/.venv/
+backend/.env
+.pytest_cache/
+
+# ML artifacts
+backend/app/ml/artifacts/*.joblib
+backend/app/ml/artifacts/*.json
+
+# Node
+node_modules/
+frontend/dist/
+frontend/.env
+*.log
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Vercel
+.vercel/
