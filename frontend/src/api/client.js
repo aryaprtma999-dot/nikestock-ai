@@ -34,6 +34,9 @@ export function errMsg(error) {
     return detail.map((d) => d.msg || JSON.stringify(d)).join(', ')
   }
   if (error?.code === 'ECONNABORTED') return 'Permintaan melebihi batas waktu. Coba lagi.'
+  if (!error?.response) {
+    return 'Tidak dapat terhubung ke server API. Pastikan backend berjalan dan dapat diakses, lalu coba lagi.'
+  }
   return error?.message || 'Terjadi kesalahan pada server'
 }
 

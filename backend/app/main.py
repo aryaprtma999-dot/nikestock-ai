@@ -14,10 +14,13 @@ app = FastAPI(
     version="1.0.0",
 )
 
+_cors_origins = settings.cors_origin_list
+_allow_all_origins = "*" in _cors_origins
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.cors_origin_list,
-    allow_credentials=True,
+    allow_origins=["*"] if _allow_all_origins else _cors_origins,
+    # Autentikasi memakai Bearer token (bukan cookie), sehingga wildcard tidak butuh credentials
+    allow_credentials=not _allow_all_origins,
     allow_methods=["*"],
     allow_headers=["*"],
 )
