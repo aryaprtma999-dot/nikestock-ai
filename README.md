@@ -243,6 +243,27 @@ Proyek akademik ini **tidak menggunakan data penjualan internal Nike yang asli**
 
 Seluruh stok dan mutasi (restock berkala simulasi, penjualan, penyesuaian stock opname) konsisten dengan ledger. Jika data penjualan asli diinput melalui menu Penjualan (atau impor ke tabel `sales`), pelatihan berikutnya otomatis memakai data tersebut.
 
+## Deployment
+
+| Layanan | URL |
+|---|---|
+| GitHub (source code) | <https://github.com/aryaprtma999-dot/nikestock-ai> |
+| Vercel (production) | <https://frontend-mauve-three-91.vercel.app> |
+| Preview lokal | <http://127.0.0.1:5173> |
+
+**Cara kerja deployment saat ini:** frontend statis (React) di-hosting di Vercel, sedangkan backend FastAPI + PostgreSQL masih berjalan di komputer lokal dan diakses melalui *quick tunnel* Cloudflare (`cloudflared`). URL tunnel dimasukkan sebagai `VITE_API_BASE_URL` saat build Vercel.
+
+> ⚠️ **Batasan:** quick tunnel Cloudflare bersifat sementara (bisa kedaluwarsa atau putus bila komputer tidur/offline). Jika login di Vercel menampilkan pesan "Tidak dapat terhubung ke server API", berarti tunnel perlu diperbarui:
+>
+> ```bash
+> # 1) Pastikan backend lokal berjalan (bash scripts/dev.sh) lalu buat tunnel baru
+> ~/.local/bin/cloudflared tunnel --url http://127.0.0.1:8000
+> # 2) Deploy ulang frontend dengan URL tunnel baru (ganti <URL-TUNNEL>)
+> cd frontend && vercel deploy --prod --yes --build-env VITE_API_BASE_URL=https://<URL-TUNNEL>/api
+> ```
+>
+> Untuk hosting permanen, backend dan PostgreSQL perlu dipindah ke layanan cloud (mis. backend container + Neon/Supabase PostgreSQL), lalu `VITE_API_BASE_URL` diarahkan ke URL backend tersebut.
+
 ## Pengujian
 
 ```bash
