@@ -81,7 +81,12 @@ UAS NIKE/
 │   │   └── test_app.py               # 10 tes integrasi berurutan (auth, stok, ML, restock, laporan)
 │   ├── scripts/
 │   │   └── init_db.py                # buat tabel + seed (--reset untuk ulang)
-│   ├── requirements.txt
+│   ├── index.py                      # entrypoint Vercel (meneruskan app FastAPI)
+│   ├── vercel.json                   # konfigurasi Vercel Function (maxDuration, excludeFiles)
+│   ├── .python-version               # Python 3.12 untuk runtime Vercel
+│   ├── Dockerfile                    # alternatif hosting container
+│   ├── requirements.txt              # dependensi runtime (cloud)
+│   ├── requirements-dev.txt          # + pytest, httpx, pgserver (lokal)
 │   └── .env.example
 ├── frontend/
 │   ├── index.html
@@ -89,6 +94,8 @@ UAS NIKE/
 │   ├── vite.config.js                # proxy /api → http://127.0.0.1:8000
 │   ├── tailwind.config.js
 │   ├── postcss.config.js
+│   ├── vercel.json                   # konfigurasi deploy Vercel (SPA rewrites)
+│   ├── e2e-smoke.mjs                 # smoke test browser (Playwright + Chrome)
 │   ├── .env.example
 │   └── src/
 │       ├── main.jsx

@@ -34,7 +34,7 @@ class ModelRun(Base):
     model_name: Mapped[str] = mapped_column(String(40), nullable=False)
     model_version: Mapped[str] = mapped_column(String(40), unique=True, nullable=False)
     model_path: Mapped[Optional[str]] = mapped_column(String(255))
-    # Artefak model (joblib) disimpan di database agar tetap ada di hosting tanpa penyimpanan permanen
+    # Artefak model (joblib) disimpan di database (bytea) agar tetap ada di hosting serverless
     artifact: Mapped[Optional[bytes]] = mapped_column(LargeBinary)
     training_rows: Mapped[int] = mapped_column(Integer, nullable=False)
     date_range_start: Mapped[Optional[date]] = mapped_column(Date)

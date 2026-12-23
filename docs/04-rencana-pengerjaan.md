@@ -7,14 +7,17 @@ Prinsip: **inkremental, setiap tahap menghasilkan sesuatu yang bisa diuji, dan b
 | Tahap | Fokus | Output Utama | Status |
 |---|---|---|---|
 | 0 | Analisis & perencanaan | 4 dokumen (kebutuhan, struktur, ERD, rencana) + skeleton folder | ✅ Selesai |
-| 1 | Fondasi & lingkungan | Python venv, Node, PostgreSQL lokal, backend & frontend skeleton jalan, skema DB, seed data | ⏳ Berikutnya |
-| 2 | Autentikasi & RBAC | Login JWT, halaman login, proteksi route, manajemen pengguna | ⬜ |
-| 3 | Produk & stok | CRUD produk/kategori, mutasi stok + ledger, halaman produk & stok | ⬜ |
-| 4 | Penjualan & dashboard | Input penjualan (stok otomatis turun), riwayat, dashboard KPI + grafik | ⬜ |
-| 5 | Machine Learning | Feature engineering, training pipeline, evaluasi vs baseline, prediksi 7/14/30 hari, halaman prediksi | ⬜ |
-| 6 | Rekomendasi restock & laporan | Rumus restock, workflow approve/reject/receive, laporan + ekspor CSV | ⬜ |
-| 7 | Penyempurnaan UI & integrasi | Semua halaman final, konsistensi desain, error/loading/empty state, role-based UI | ⬜ |
-| 8 | Pengujian & dokumentasi akhir | pytest lulus, uji manual E2E, README final, data demo, bahan presentasi | ⬜ |
+| 1 | Fondasi & lingkungan | Python venv, Node, PostgreSQL lokal, backend & frontend skeleton jalan, skema DB, seed data | ✅ Selesai |
+| 2 | Autentikasi & RBAC | Login JWT, halaman login, proteksi route, manajemen pengguna | ✅ Selesai |
+| 3 | Produk & stok | CRUD produk/kategori, mutasi stok + ledger, halaman produk & stok | ✅ Selesai |
+| 4 | Penjualan & dashboard | Input penjualan (stok otomatis turun), riwayat, dashboard KPI + grafik | ✅ Selesai |
+| 5 | Machine Learning | Feature engineering, training pipeline, evaluasi vs baseline, prediksi 7/14/30 hari, halaman prediksi | ✅ Selesai |
+| 6 | Rekomendasi restock & laporan | Rumus restock, workflow approve/reject/receive, laporan + ekspor CSV | ✅ Selesai |
+| 7 | Penyempurnaan UI & integrasi | Semua halaman final, konsistensi desain, error/loading/empty state, role-based UI | ✅ Selesai |
+| 8 | Pengujian & dokumentasi akhir | pytest lulus, uji manual E2E, README final, data demo, bahan presentasi | ✅ Selesai |
+| 9 | Deployment permanen | Frontend Vercel + backend FastAPI Vercel + Neon PostgreSQL cloud | ✅ Selesai |
+
+> Status keseluruhan: aplikasi selesai, teruji, dan tayang permanen di <https://frontend-mauve-three-91.vercel.app>.
 
 ---
 

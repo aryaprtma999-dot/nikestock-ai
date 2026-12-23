@@ -1,0 +1,11 @@
+.venv
+.env
+.pytest_cache
+__pycache__
+*.pyc
+tests
+scripts
+requirements-dev.txt
+Dockerfile
+app/ml/artifacts/*.joblib
+app/ml/artifacts/*.json

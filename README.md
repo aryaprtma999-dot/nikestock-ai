@@ -115,7 +115,7 @@ Buka **http://127.0.0.1:5173**.
 # 1) Backend
 cd backend
 python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
+.venv/bin/pip install -r requirements-dev.txt   # prod deps + pytest/httpx/pgserver (lokal)
 cp .env.example .env            # sesuaikan DATABASE_URL & JWT_SECRET
 bash ../scripts/pg.sh start     # PostgreSQL lokal (socket di ~/.local/share/nikestock-pgdata)
 .venv/bin/python scripts/init_db.py --reset
@@ -243,26 +243,49 @@ Proyek akademik ini **tidak menggunakan data penjualan internal Nike yang asli**
 
 Seluruh stok dan mutasi (restock berkala simulasi, penjualan, penyesuaian stock opname) konsisten dengan ledger. Jika data penjualan asli diinput melalui menu Penjualan (atau impor ke tabel `sales`), pelatihan berikutnya otomatis memakai data tersebut.
 
-## Deployment
+## Deployment (Permanen — tanpa bergantung komputer lokal)
 
-| Layanan | URL |
-|---|---|
-| GitHub (source code) | <https://github.com/aryaprtma999-dot/nikestock-ai> |
-| Vercel (production) | <https://frontend-mauve-three-91.vercel.app> |
-| Preview lokal | <http://127.0.0.1:5173> |
+| Layanan | URL | Hosting |
+|---|---|---|
+| **Aplikasi web (production)** | <https://frontend-mauve-three-91.vercel.app> | Vercel — project `frontend` (React + Vite) |
+| **API backend** | <https://nikestock-api.vercel.app> · Swagger: <https://nikestock-api.vercel.app/docs> | Vercel — project `nikestock-api` (FastAPI + Scikit-learn) |
+| **Database PostgreSQL** | Neon (`nikestock-db`, region us-east-1, paket Free) | Vercel Marketplace (terhubung ke project `nikestock-api`) |
+| GitHub (source code) | <https://github.com/aryaprtma999-dot/nikestock-ai> | GitHub |
+| Preview lokal | <http://127.0.0.1:5173> | Komputer pengembang |
 
-**Cara kerja deployment saat ini:** frontend statis (React) di-hosting di Vercel, sedangkan backend FastAPI + PostgreSQL masih berjalan di komputer lokal dan diakses melalui *quick tunnel* Cloudflare (`cloudflared`). URL tunnel dimasukkan sebagai `VITE_API_BASE_URL` saat build Vercel.
+```text
+Browser ──▶ https://frontend-mauve-three-91.vercel.app  (Vercel: frontend)
+                │  HTTPS + Bearer JWT (CORS diizinkan backend)
+                ▼
+            https://nikestock-api.vercel.app/api/*       (Vercel Function: backend/index.py, Python 3.12)
+                │  psycopg2 + SSL
+                ▼
+            Neon PostgreSQL (nikestock_ai)  ── data produk, penjualan, model_runs (+artefak model), predictions, rekomendasi
+```
 
-> ⚠️ **Batasan:** quick tunnel Cloudflare bersifat sementara (bisa kedaluwarsa atau putus bila komputer tidur/offline). Jika login di Vercel menampilkan pesan "Tidak dapat terhubung ke server API", berarti tunnel perlu diperbarui:
->
-> ```bash
-> # 1) Pastikan backend lokal berjalan (bash scripts/dev.sh) lalu buat tunnel baru
-> ~/.local/bin/cloudflared tunnel --url http://127.0.0.1:8000
-> # 2) Deploy ulang frontend dengan URL tunnel baru (ganti <URL-TUNNEL>)
-> cd frontend && vercel deploy --prod --yes --build-env VITE_API_BASE_URL=https://<URL-TUNNEL>/api
-> ```
->
-> Untuk hosting permanen, backend dan PostgreSQL perlu dipindah ke layanan cloud (mis. backend container + Neon/Supabase PostgreSQL), lalu `VITE_API_BASE_URL` diarahkan ke URL backend tersebut.
+**Catatan arsitektur cloud**
+- Backend berjalan sebagai satu Vercel Function (framework preset FastAPI, entrypoint `backend/index.py`, `maxDuration` 300 dtk). Latih model ±12 dtk dan prediksi ±5 dtk (setelah instance hangat); request pertama setelah idle bisa lebih lama karena *cold start* (±8 dtk).
+- Karena filesystem serverless tidak permanen, artefak model (`joblib`) disimpan di kolom `model_runs.artifact` (bytea) di database; prediksi memuat artefak dari sana.
+- Frontend memanggil backend melalui `VITE_API_BASE_URL=https://nikestock-api.vercel.app/api` (environment variable project Vercel `frontend`).
+- Environment variable project `nikestock-api`: `DATABASE_URL` (Neon, otomatis dari integrasi), `JWT_SECRET`, `JWT_ALGORITHM`, `ACCESS_TOKEN_EXPIRE_MINUTES`, `CORS_ORIGINS=*`, `ML_ARTIFACT_DIR=/tmp/ml-artifacts`, `SEED_DEMO_DATA=false`.
+
+**Deploy ulang setelah perubahan kode**
+
+```bash
+# Backend (dari folder backend/, Vercel CLI harus sudah login: vercel login)
+cd backend && vercel deploy --prod --yes
+
+# Frontend (dari folder frontend/)
+cd frontend && vercel deploy --prod --yes
+
+# Data demo cloud dikembalikan ke kondisi awal (opsional)
+cd backend && DATABASE_URL="<DATABASE_URL_UNPOOLED Neon>" .venv/bin/python scripts/init_db.py --reset
+# lalu latih model + jalankan prediksi lewat menu Prediksi AI atau API
+```
+
+**Deploy lokal dengan Docker / Render (opsional):** `backend/Dockerfile` dan `render.yaml` tersedia bila ingin memindahkan backend ke hosting container (mis. Render) dengan `DATABASE_URL` Neon yang sama.
+
+> Alternatif tanpa akun cloud: backend dapat dijalankan di komputer lokal lalu diekspos memakai `cloudflared` (quick tunnel). Cara ini **tidak disarankan** karena URL tunnel kedaluwarsa setelah beberapa jam dan backend mati saat komputer tidur.
 
 ## Pengujian
 
